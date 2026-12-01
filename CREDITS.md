@@ -16,6 +16,8 @@ All emojis designed by OpenMoji – the open-source emoji and icon project. Lice
 
 The level 0 images come unmodified from OpenMoji release 17.0.0: https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0
 
+The OpenMoji files below are no longer used by level 0 and will be removed in a later step.
+
 | File | OpenMoji hexcode | Source | License | Notes |
 | --- | --- | --- | --- | --- |
 | content/level-0/images/cat.svg | 1F408 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
@@ -38,6 +40,35 @@ The level 0 images come unmodified from OpenMoji release 17.0.0: https://github.
 | content/level-0/images/nose.svg | 1F443 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
 | content/level-0/images/ear.svg | 1F442 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
 | content/level-0/images/mouth.svg | 1F444 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
+
+## Photos
+
+Photos generated once with ElevenLabs for Arabyo, owned by the project and published under CC BY-SA 4.0 like the rest of the content.
+
+الصور واقعية متولدة مرة واحدة بـ ElevenLabs، ملك المشروع، ومنشورة بترخيص CC BY-SA 4.0 زي باقي المحتوى.
+
+| File | Source | License | Notes |
+| --- | --- | --- | --- |
+| content/level-0/photos/cat.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/dog.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/lion.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/elephant.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/fish.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/duck.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/apple.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/banana.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/milk.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/bread.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/egg.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/house.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/door.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/bed.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/chair.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/hand.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/eye.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/nose.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/ear.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
+| content/level-0/photos/mouth.jpg | ElevenLabs (generated once for Arabyo) | CC BY-SA 4.0 | Owned by the project, 512×512 JPEG |
 
 ## Audio
 
@@ -68,7 +99,7 @@ Voices generated with ElevenLabs (model eleven_v4; voice Wiam for Arabic, Malin 
 | content/level-0/audio/ar/ear.mp3 | Arabic | Wiam | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
 | content/level-0/audio/ar/mouth.mp3 | Arabic | Wiam | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
 | content/level-0/audio/sv/cat.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
-| content/level-0/audio/sv/dog.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
+| content/level-0/audio/sv/dog.mp3 | Swedish | Malin (voice id zyfJspwEDo0sxPeFmtsn) | ElevenLabs (eleven_turbo_v2_5, language set to Swedish) | CC BY-SA 4.0 |
 | content/level-0/audio/sv/lion.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
 | content/level-0/audio/sv/elephant.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
 | content/level-0/audio/sv/fish.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
