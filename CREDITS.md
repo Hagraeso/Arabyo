@@ -43,7 +43,11 @@ Photos generated once with ElevenLabs for Arabyo, owned by the project and publi
 
 Voices generated with ElevenLabs (model eleven_v4; voice Wiam for Arabic, Malin for Swedish) and published under CC BY-SA 4.0.
 
+Exception: the Swedish dog.mp3 was made with eleven_turbo_v2_5 with the language set to Swedish, as its row says.
+
 الأصوات متعملة بـ ElevenLabs (موديل eleven_v4، صوت Wiam للعربي وMalin للسويدي) ومنشورة بـ CC BY-SA 4.0.
+
+ماعدا ملف dog.mp3 السويدي، اتعمل بموديل eleven_turbo_v2_5 واللغة متحددة سويدي، زي ما مكتوب في سطره.
 
 | File | Language | Voice | Source | License |
 | --- | --- | --- | --- | --- |
