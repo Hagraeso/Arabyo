@@ -11,7 +11,7 @@ content/
   levels.json          list of all levels, in order
   level-0/
     level.json         the level file for level 0
-    images/            image files for level 0
+    photos/            photo files for level 0
     audio/
       ar/              Arabic recordings
       sv/              Swedish recordings
@@ -21,7 +21,7 @@ content/
 
 There is one folder per level, named `level-N` (for example `content/level-0/`). Each level folder holds its own level file and its own images and audio, so a level can be downloaded on its own when the child reaches it.
 
-All image and audio paths inside a level file are relative to that level's folder. For example, `images/cat.svg` in `content/level-0/level.json` means `content/level-0/images/cat.svg`.
+All image and audio paths inside a level file are relative to that level's folder. For example, `photos/cat.jpg` in `content/level-0/level.json` means `content/level-0/photos/cat.jpg`.
 
 ## levels.json
 
@@ -61,8 +61,7 @@ Each item in `items` has these fields:
 | `syllables` | array of strings | The spoken syllables in order, each fully vowel-marked, in pausal form (see [Arabic text](#arabic-text)). |
 | `category` | string | One of `animals`, `food`, `home`, `body`. |
 | `sv` | string | The Swedish meaning. |
-| `openmoji` | string | The OpenMoji hexcode of the image (for example `1F408`). |
-| `image` | string | Path to the image: `images/<id>.svg`. |
+| `image` | string | Path to the photo: `photos/<id>.jpg`. |
 | `audioAr` | string | Path to the Arabic recording of the word: `audio/ar/<id>.mp3`. |
 | `audioSv` | string | Path to the Swedish recording of the meaning: `audio/sv/<id>.mp3`. |
 
@@ -71,7 +70,7 @@ Each item in `items` has these fields:
 - Unique within the level.
 - Lowercase ASCII letters, digits and hyphens only (for example `cat`, `ice-cream`).
 - The English name of the word.
-- Also used in the item's asset file names (`images/<id>.svg`, `audio/ar/<id>.mp3`, `audio/sv/<id>.mp3`), so changing an id means renaming its files too.
+- Also used in the item's asset file names (`photos/<id>.jpg`, `audio/ar/<id>.mp3`, `audio/sv/<id>.mp3`), so changing an id means renaming its files too.
 
 ## Arabic text
 
@@ -85,8 +84,12 @@ Each item in `items` has these fields:
 
 ## Images
 
-- Images are open-licensed only. OpenMoji (CC BY-SA 4.0) is the main source, and each item records its OpenMoji hexcode in `openmoji`.
-- A word with no suitable open-licensed image is removed from the content. It is never given a wrong or misleading picture.
+- Images are realistic photos, close to real life: the object alone on a plain background, in one consistent style.
+- Each photo is generated once with ElevenLabs before it enters the project, like the audio files. The app itself never contacts ElevenLabs, any AI service or any service outside the device.
+- Photos are owned by the project and published under CC BY-SA 4.0 like the rest of the content. The project owner approves every photo before it is added.
+- Why: a young child learns a word better from a picture close to real life than from a simplified drawing.
+- Each photo is a 512×512 JPEG of about 50 KB, saved at `photos/<id>.jpg` in the level folder.
+- A word with no clear photo is removed from the content. It is never given a wrong or misleading picture.
 
 ## Audio
 
@@ -105,7 +108,9 @@ Every new image or sound must be listed in [CREDITS.md](../CREDITS.md) with its 
 
 ## Images and audio files
 
-For level 0, all 20 items now have their image at `content/level-0/images/<id>.svg`, their Arabic audio at `content/level-0/audio/ar/<id>.mp3` and their Swedish audio at `content/level-0/audio/sv/<id>.mp3`, at the paths given in the level file.
+For level 0, all 20 items now have their image at `content/level-0/photos/<id>.jpg`, their Arabic audio at `content/level-0/audio/ar/<id>.mp3` and their Swedish audio at `content/level-0/audio/sv/<id>.mp3`, at the paths given in the level file.
+
+The older OpenMoji SVG files in `content/level-0/images/` are no longer used and will be removed in a later step.
 
 ## Licence
 
