@@ -1,6 +1,6 @@
 # منهج Arabyo
 
-المصدر الأصلي: وثيقة "منهج Arabyo" (آخر تحديث 19 نوفمبر 2026). صاحب المشروع محمد هو اللي بيراجع المنهج. أي تعديل هنا يتعمل في الوثيقة الأول.
+المصدر الأصلي: وثيقة "منهج Arabyo" (آخر تحديث 1 ديسمبر 2026). صاحب المشروع محمد هو اللي بيراجع المنهج. أي تعديل هنا يتعمل في الوثيقة الأول.
 
 ## الخلاصة
 
@@ -136,5 +136,5 @@ Arabyo بياخد الترتيب ده، بس بيشيل منه أي حاجة خ�
 - [Asadi و Khateb: القراءة بالمشكول وغير المشكول في أولى وتانية ابتدائي](https://cris.iucc.ac.il/en/publications/predicting-reading-in-vowelized-and-unvowelized-arabic-script-an-/)
 - [Schiff و Saiegh-Haddad 2018: العامية والفصحى والقراءة](https://www.frontiersin.org/articles/10.3389/fpsyg.2018.00356/full)
 - [دراسة عن القاعدة النورانية والهرم القرائي مع أطفال الروضة](https://jacc.journals.ekb.eg/article_184843_dddddd97af55ff2146e713e36eb1f03d.pdf)
-- [OpenMoji: الترخيص وطريقة ذكر المصدر](https://openmoji.org/faq)
+- [سجل Arabyo لمصادر الصور والأصوات وتراخيصها (CREDITS.md)](https://github.com/Hagraeso/Arabyo/blob/main/CREDITS.md)
 - [UNRIC: العربي أكبر لغة أم في المدارس السويدية](https://unric.org/sv/arabiska-det-storsta-minoritetssproket-i-sverige/)

@@ -10,37 +10,6 @@ Source and license of every image and sound used in Arabyo. Every new image or a
 | icons/icon-512.png | Image (PNG) | Original work for Arabyo | Arabyo contributors | CC BY-SA 4.0 | Temporary placeholder, original work for Arabyo |
 | icons/icon-maskable-512.png | Image (PNG) | Original work for Arabyo | Arabyo contributors | CC BY-SA 4.0 | Temporary placeholder, original work for Arabyo |
 
-## Images
-
-All emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0
-
-The level 0 images come unmodified from OpenMoji release 17.0.0: https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0
-
-The OpenMoji files below are no longer used by level 0 and will be removed in a later step.
-
-| File | OpenMoji hexcode | Source | License | Notes |
-| --- | --- | --- | --- | --- |
-| content/level-0/images/cat.svg | 1F408 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/dog.svg | 1F415 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/lion.svg | 1F981 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/elephant.svg | 1F418 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/fish.svg | 1F41F | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/duck.svg | 1F986 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/apple.svg | 1F34E | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/banana.svg | 1F34C | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/milk.svg | 1F95B | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/bread.svg | 1F35E | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/egg.svg | 1F95A | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/house.svg | 1F3E0 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/door.svg | 1F6AA | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/bed.svg | 1F6CF | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/chair.svg | 1FA91 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/hand.svg | 270B | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/eye.svg | 1F441 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/nose.svg | 1F443 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/ear.svg | 1F442 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-| content/level-0/images/mouth.svg | 1F444 | OpenMoji 17.0.0 (https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0) | CC BY-SA 4.0 | Unmodified |
-
 ## Photos
 
 Photos generated once with ElevenLabs for Arabyo, owned by the project and published under CC BY-SA 4.0 like the rest of the content.

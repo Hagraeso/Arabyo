@@ -110,8 +110,6 @@ Every new image or sound must be listed in [CREDITS.md](../CREDITS.md) with its 
 
 For level 0, all 20 items now have their image at `content/level-0/photos/<id>.jpg`, their Arabic audio at `content/level-0/audio/ar/<id>.mp3` and their Swedish audio at `content/level-0/audio/sv/<id>.mp3`, at the paths given in the level file.
 
-The older OpenMoji SVG files in `content/level-0/images/` are no longer used and will be removed in a later step.
-
 ## Licence
 
 Content (images, audio and text, including the files in `content/`) is licensed under CC BY-SA 4.0 — see [LICENSE-CONTENT.md](../LICENSE-CONTENT.md). The code is MIT-licensed and never contains curriculum content; it only reads `content/`.
