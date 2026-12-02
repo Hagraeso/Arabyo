@@ -4,9 +4,32 @@
 // the cache 'arabyo-content-level-0-v<contentVersion>' are used (all items if
 // the Cache API is missing). Until at least 3 such items exist, nothing new
 // is shown and the check runs again every 5 seconds. Then a large play button
-// appears. A round is 6 questions: new A, new B, review A, new C, review B,
-// review C, then one large star. Every icon is an inline SVG with no text:
-// nothing written appears on the child's screens.
+// appears.
+//
+// Rounds come from the saved progress in js/progress.js (window.ArabyoProgress).
+// At start the rules are loaded once with loadRules(). On every tap of the play
+// button, planRound(rules, 0, availableIds, now) picks the new and review
+// words, and buildQuestions(newIds, reviewIds) puts them in order:
+//   - no review words (the start): new 1, new 2, repeat new 1, new 3,
+//     repeat new 2, ... then the remaining repeats (for 3 words: new A, new B,
+//     review A, new C, review B, review C);
+//   - otherwise the review words in the given order, with each new word
+//     placed between them, every word asked once.
+// New words show 2 pictures and review words or repeats 3. Wrong pictures
+// come from all available items. The round ends with one large star.
+//
+// Only the first tap of each question is recorded, with recordAnswer(), right
+// after that tap, whether it was right or wrong; later taps are never
+// recorded. If ArabyoProgress is missing or the rules cannot be loaded, the
+// game runs in fallback mode: every round is new A, new B, review A, new C,
+// review B, review C with the first 3 available items, and nothing is
+// recorded. A round that cannot be planned uses the same fallback round.
+// After each star the availability check runs again in the background; on
+// failure the current list is kept.
+//
+// Nothing new is shown to the child: no progress, no text, no extra screen.
+// Every icon is an inline SVG with no text: nothing written appears on the
+// child's screens.
 //
 // Any failure is logged with console.warn only; the child never sees an error.
 (function () {
@@ -60,8 +83,10 @@
     });
   }
 
-  // Resolves to the available items of level 0, in level.json order, each as
-  // { word, image, audioAr, audioSv } with clean absolute URLs.
+  // Resolves to { items, allIds }. items are the available items of level 0,
+  // in level.json order, each as { id, word, image, audioAr, audioSv } with
+  // clean absolute URLs. allIds are the ids of every item in level.json, in
+  // teaching order, whether or not its files are cached.
   function loadAvailableItems() {
     var contentBase = new URL('content/', document.baseURI).href;
     var version, levelHref;
@@ -83,21 +108,25 @@
       .then(function (level) {
         var raw = (level && Array.isArray(level.items)) ? level.items : [];
         var items = [];
+        var allIds = [];
         raw.forEach(function (item) {
-          if (!item || typeof item.image !== 'string' || !item.image ||
+          if (!item || typeof item.id !== 'string' || !item.id) return;
+          allIds.push(item.id);
+          if (typeof item.image !== 'string' || !item.image ||
               typeof item.audioAr !== 'string' || !item.audioAr ||
               typeof item.audioSv !== 'string' || !item.audioSv) {
             return;
           }
           // Paths in the level file are relative to the level's folder.
           items.push({
+            id: item.id,
             word: typeof item.word === 'string' ? item.word : '',
             image: new URL(item.image, levelHref).href,
             audioAr: new URL(item.audioAr, levelHref).href,
             audioSv: new URL(item.audioSv, levelHref).href
           });
         });
-        if (!('caches' in window) || !window.caches) return items;
+        if (!('caches' in window) || !window.caches) return { items: items, allIds: allIds };
         return window.caches.open('arabyo-content-level-' + LEVEL + '-v' + version)
           .then(function (cache) {
             return Promise.all(items.map(function (item) {
@@ -111,7 +140,10 @@
             }));
           })
           .then(function (list) {
-            return list.filter(function (item) { return item !== null; });
+            return {
+              items: list.filter(function (item) { return item !== null; }),
+              allIds: allIds
+            };
           });
       });
   }
@@ -303,10 +335,108 @@
     return b;
   }
 
+  // ---------- Round building ----------
+
+  // Pure: turns the planned ids into the ordered questions [{ id, count }].
+  // count is the number of pictures: 2 for a new word, 3 for a review word or
+  // a repeat. See the header comment for the order.
+  function buildQuestions(newIds, reviewIds) {
+    var news = Array.isArray(newIds) ? newIds : [];
+    var reviews = Array.isArray(reviewIds) ? reviewIds : [];
+    var out = [];
+    var seen = {};
+    function unique(list) {
+      var res = [];
+      for (var i = 0; i < list.length; i++) {
+        var id = list[i];
+        if (Object.prototype.hasOwnProperty.call(seen, id)) continue;
+        seen[id] = true;
+        res.push(id);
+      }
+      return res;
+    }
+    var R0 = unique(reviews);
+    var N0 = unique(news);
+    var N = N0.length;
+    var R = R0.length;
+
+    if (R === 0) {
+      if (N === 0) return out;
+      out.push({ id: N0[0], count: 2 });
+      for (var k = 1; k < N; k++) {
+        out.push({ id: N0[k], count: 2 });
+        out.push({ id: N0[k - 1], count: 3 });
+      }
+      out.push({ id: N0[N - 1], count: 3 });
+      return out;
+    }
+
+    for (var r = 1; r <= R; r++) {
+      out.push({ id: R0[r - 1], count: 3 });
+      for (var j = 1; j <= N; j++) {
+        if (Math.floor((j - 1) * R / N) + 1 === r) {
+          out.push({ id: N0[j - 1], count: 2 });
+        }
+      }
+    }
+    return out;
+  }
+
+  // ---------- Progress ----------
+
+  var rules = null;        // validated rules, or null in fallback mode
+  var rulesReady = null;   // promise that resolves when rules is settled
+
+  function progressApi() {
+    var api = window.ArabyoProgress;
+    return (api && typeof api === 'object') ? api : null;
+  }
+
+  // Loads the rules once. Always resolves; null means fallback mode.
+  function startRules() {
+    var api = progressApi();
+    if (!api || typeof api.loadRules !== 'function') {
+      warn('ArabyoProgress missing; playing without saving progress');
+      return Promise.resolve(null);
+    }
+    var p;
+    try {
+      p = api.loadRules();
+    } catch (err) {
+      warn('rules could not be loaded; playing without saving progress', err);
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(p).then(function (r) {
+      rules = r || null;
+      if (!rules) warn('rules missing; playing without saving progress');
+      return rules;
+    }, function (err) {
+      rules = null;
+      warn('rules could not be loaded; playing without saving progress', err);
+      return null;
+    });
+  }
+
+  // Records the first tap of a question. Never throws.
+  function recordFirst(id, correct) {
+    if (!rules) return;
+    try {
+      var api = progressApi();
+      if (!api || typeof api.recordAnswer !== 'function') {
+        warn('recordAnswer missing');
+        return;
+      }
+      api.recordAnswer(rules, LEVEL, id, correct, new Date(), allIds.slice());
+    } catch (err) {
+      warn('could not record answer', err);
+    }
+  }
+
   // ---------- Game ----------
 
   var root = null;
   var available = [];
+  var allIds = [];
   var inRound = false;
 
   function clearRoot() {
@@ -335,15 +465,36 @@
 
   function startRound() {
     var pool = available.slice();
-    var A = pool[0], B = pool[1], C = pool[2];
-    var questions = [
-      { item: A, review: false },
-      { item: B, review: false },
-      { item: A, review: true },
-      { item: C, review: false },
-      { item: B, review: true },
-      { item: C, review: true }
-    ];
+    var ids = pool.map(function (item) { return item.id; });
+    var byId = {};
+    pool.forEach(function (item) { byId[item.id] = item; });
+    function fromList(list) {
+      var res = [];
+      for (var i = 0; i < list.length; i++) {
+        var item = Object.prototype.hasOwnProperty.call(byId, list[i].id) ? byId[list[i].id] : null;
+        if (item) res.push({ item: item, count: list[i].count });
+      }
+      return res;
+    }
+    var fallback = fromList(buildQuestions(ids.slice(0, MIN_ITEMS), []));
+
+    var questions = null;
+    if (rules) {
+      try {
+        var api = progressApi();
+        var plan = (api && typeof api.planRound === 'function') ?
+          api.planRound(rules, LEVEL, ids.slice(), new Date()) : null;
+        if (plan && typeof plan === 'object') {
+          var built = buildQuestions(plan.newIds, plan.reviewIds);
+          if (built.length > 0) questions = fromList(built);
+        } else {
+          warn('round could not be planned; using the start round');
+        }
+      } catch (err) {
+        warn('round could not be planned; using the start round', err);
+      }
+    }
+    if (!questions || questions.length === 0) questions = fallback;
     var index = 0;
 
     function next() {
@@ -352,7 +503,7 @@
         return;
       }
       var q = questions[index++];
-      showQuestion(q.item, q.review ? 3 : 2, pool, next);
+      showQuestion(q.item, q.count, pool, next);
     }
     next();
   }
@@ -362,6 +513,7 @@
     var busy = false;
     var advanced = false;
     var wrongCount = 0;
+    var answered = false;
 
     var others = shuffle(pool.filter(function (other) { return other !== item; }));
     var choices = shuffle([item].concat(others.slice(0, count - 1)));
@@ -389,6 +541,10 @@
 
       card.addEventListener('click', function () {
         if (busy) return;
+        if (!answered) {
+          answered = true;
+          recordFirst(item.id, choice === item);
+        }
         if (choice === item) {
           busy = true;
           card.classList.remove('pulse');
@@ -445,9 +601,27 @@
     var star = el('div', 'wg-star');
     star.innerHTML = ICON_STAR;
     root.appendChild(star);
+    refreshAvailable();
     setTimeout(function () {
       try { showPlayButton(); } catch (err) { warn('could not show play button', err); }
     }, STAR_MS);
+  }
+
+  // Runs the availability check again in the background. On failure the
+  // current lists are kept.
+  function refreshAvailable() {
+    try {
+      loadAvailableItems().then(function (res) {
+        if (res && Array.isArray(res.items) && res.items.length >= MIN_ITEMS) {
+          available = res.items;
+          allIds = res.allIds;
+        }
+      }).catch(function (err) {
+        warn('availability refresh failed', err);
+      });
+    } catch (err) {
+      warn('availability refresh failed', err);
+    }
   }
 
   function returnToStart() {
@@ -465,10 +639,11 @@
       setTimeout(check, RECHECK_MS);
       return;
     }
-    p.then(function (items) {
-      if (items.length >= MIN_ITEMS) {
-        available = items;
-        showPlayButton();
+    p.then(function (res) {
+      if (res.items.length >= MIN_ITEMS) {
+        available = res.items;
+        allIds = res.allIds;
+        return rulesReady.then(function () { showPlayButton(); });
       } else {
         setTimeout(check, RECHECK_MS);
       }
@@ -487,11 +662,20 @@
       root = el('div', 'wg-root');
       root.hidden = true;
       document.body.appendChild(root);
+      try {
+        rulesReady = startRules();
+      } catch (err) {
+        warn('rules could not be loaded; playing without saving progress', err);
+        rulesReady = Promise.resolve(null);
+      }
       check();
     } catch (err) {
       warn('init failed', err);
     }
   }
+
+  // For tests only; the child never sees this.
+  window.ArabyoWhereGame = { buildQuestions: buildQuestions };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
