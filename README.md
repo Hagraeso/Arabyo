@@ -12,7 +12,7 @@ The curriculum is in [docs/curriculum.md](docs/curriculum.md) and is owned by th
 
 ## Status
 
-Step 3: the content file format (see [docs/content-format.md](docs/content-format.md)) and a 20-word level 0 trial exist. No games yet.
+Level 0 (a 20-word trial) is playable with the first game, «فين الصورة؟» (where is the picture?). The child hears a word and taps its photo, and a small button plays the meaning in Swedish. Each round mixes new and review words using the curriculum's mastery and spaced-review rules, whose numbers live in `content/levels.json`. Progress is saved only in the browser's storage on the device and never leaves it. Not built yet: the parents' area, the backup file, the placement test, the other games and levels 1–8.
 
 ## Run locally
 
