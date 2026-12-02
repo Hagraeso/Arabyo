@@ -6,5 +6,15 @@
       "file": "level.json",
       "contentVersion": 3
     }
-  ]
+  ],
+  "rules": {
+    "masteryCorrect": 3,
+    "masteryDays": 2,
+    "levelCompleteShare": 0.9,
+    "reviewDays": [1, 3, 7],
+    "roundSize": 6,
+    "newPerRound": 2,
+    "newPerRoundAtStart": 3,
+    "startUntilSeen": 4
+  }
 }

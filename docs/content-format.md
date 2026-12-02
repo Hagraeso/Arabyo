@@ -42,6 +42,36 @@ All image and audio paths inside a level file are relative to that level's folde
 | `file` | string | The level file's name inside that folder. |
 | `contentVersion` | integer | The level's content version. Must match `contentVersion` in the level file. |
 
+## Rules
+
+`content/levels.json` also has a top-level `rules` object, next to `levels`. It holds the numbers of the mastery and review rules from the curriculum, used by every level:
+
+```json
+"rules": {
+  "masteryCorrect": 3,
+  "masteryDays": 2,
+  "levelCompleteShare": 0.9,
+  "reviewDays": [1, 3, 7],
+  "roundSize": 6,
+  "newPerRound": 2,
+  "newPerRoundAtStart": 3,
+  "startUntilSeen": 4
+}
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `masteryCorrect` | positive integer | Correct answers a word needs to count as mastered. |
+| `masteryDays` | positive integer | Different days those correct answers must fall on. |
+| `levelCompleteShare` | number above 0, at most 1 | Share of the level's items that must be mastered for the level to be complete (0.9 means 90%). |
+| `reviewDays` | list of increasing positive integers | Days until a mastered word comes back: after the first, then the next; after the last, it keeps coming back at the last interval. |
+| `roundSize` | positive integer | Questions in one round. |
+| `newPerRound` | positive integer | New words in a round; the rest of the round is review. At most `roundSize`. |
+| `newPerRoundAtStart` | positive integer | New words in a round at the very start, with no review. At most `roundSize`. |
+| `startUntilSeen` | positive integer | The start pattern is used while the child has seen fewer than this many words. |
+
+These are the curriculum's starting numbers, to be tuned after testing with children. The code reads them from this file, so changing them never needs a code change.
+
 ## Level file
 
 Each level file (for example `content/level-0/level.json`) has these top-level fields:

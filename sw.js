@@ -15,7 +15,7 @@
 // example ?v=2) go straight to the network and are never cached here.
 // Caches whose names start with 'arabyo-content-' are never deleted.
 
-const SHELL_CACHE = 'arabyo-shell-v4';
+const SHELL_CACHE = 'arabyo-shell-v5';
 const CONTENT_PREFIX = 'arabyo-content-';
 
 // Every file the empty app needs to start. All paths are relative to this
@@ -26,6 +26,7 @@ const SHELL = [
   './manifest.webmanifest',
   './css/style.css',
   './js/app.js',
+  './js/progress.js',
   './js/where-game.js',
   './icons/icon.svg',
   './icons/icon-180.png',
