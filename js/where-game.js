@@ -26,6 +26,8 @@
 // recorded. A round that cannot be planned uses the same fallback round.
 // After each star the availability check runs again in the background; on
 // failure the current list is kept.
+// When the star is shown, recordStar adds one star and today to the active
+// child's days played, except in fallback mode.
 //
 // Nothing new is shown to the child: no progress, no text, no extra screen.
 // Every icon is an inline SVG with no text: nothing written appears on the
@@ -601,6 +603,18 @@
     var star = el('div', 'wg-star');
     star.innerHTML = ICON_STAR;
     root.appendChild(star);
+    if (rules) {
+      try {
+        var api = progressApi();
+        if (api && typeof api.recordStar === 'function') {
+          if (api.recordStar(new Date()) === false) warn('star not recorded');
+        } else {
+          warn('recordStar missing');
+        }
+      } catch (err) {
+        warn('could not record star', err);
+      }
+    }
     refreshAvailable();
     setTimeout(function () {
       try { showPlayButton(); } catch (err) { warn('could not show play button', err); }
