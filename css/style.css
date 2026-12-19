@@ -896,3 +896,29 @@ body {
     transform: none;
   }
 }
+
+/* Parents' area: level change (step 11e-1) */
+.pa-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.pa-level {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.pa-level-current,
+.pa-level:disabled {
+  background: #e6f2ee;
+  border-color: #2f7d6b;
+  font-weight: 600;
+  cursor: default;
+  opacity: 1;
+}
+
+.pa-level-confirm {
+  margin: 0 0 6px;
+}

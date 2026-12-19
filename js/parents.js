@@ -19,8 +19,14 @@
 // No sound, no lockout, nothing stored.
 //
 // Area (pa-root): the children section (names, animals, add, rename, change
-// animal, delete, progress). A child with an empty name is first asked for
-// a name.
+// animal, delete, progress, level). A child with an empty name is first asked
+// for a name.
+//
+// Level change: the level button of a child row opens an editor in that row
+// listing the level numbers of content/levels.json, in file order; the
+// child's current level (from childSummary) is marked and cannot be chosen.
+// Choosing another level asks for confirmation, then calls
+// ArabyoProgress.setStartLevel(id, n, level numbers) and nothing else.
 //
 // Progress view: the Progress button of a child row opens that child's
 // progress view inside the area, in place of the children list; Back returns
@@ -101,6 +107,18 @@
     week: { ar: 'أيام اللعب هذا الأسبوع', sv: 'Speldagar denna vecka' },
     stars: { ar: 'النجوم', sv: 'Stjärnor' },
     listen: { ar: 'استمع', sv: 'Lyssna' },
+    levelBtn: { ar: 'تغيير المستوى', sv: 'Byt nivå' },
+    chooseLevel: { ar: 'اختر المستوى', sv: 'Välj nivå' },
+    levelsFail: { ar: 'لا يمكن عرض المستويات الآن.', sv: 'Nivåerna kan inte visas just nu.' },
+    ok: { ar: 'موافق', sv: 'Fortsätt' },
+    forward: {
+      ar: 'سيبدأ {name} من المستوى {n}. ستفتح المستويات التي قبله. هل توافق؟',
+      sv: '{name} börjar på nivå {n}. Nivåerna före öppnas. Vill du fortsätta?'
+    },
+    backward: {
+      ar: 'سيبدأ {name} من المستوى {n}. لن يحذف أي تقدم. هل توافق؟',
+      sv: '{name} börjar på nivå {n}. Inga framsteg raderas. Vill du fortsätta?'
+    },
     months: {
       ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
         'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
@@ -141,7 +159,10 @@
   var idleTimer = null;
   var listening = false;
   // Area state: which child form is open.
-  var editing = null; // { id, mode: 'rename' | 'animal' | 'delete', noMatch }
+  // { id, mode: 'rename' | 'animal' | 'delete', noMatch }, or for a level
+  // change { id, mode: 'level', state: 'loading' | 'fail' | 'list' |
+  // 'confirm', levels, current, chosen }
+  var editing = null;
   var adding = null;  // { animal }
   // Progress view: { childId, summary, items } once its data has loaded.
   var viewing = null;
@@ -634,6 +655,11 @@
         renderArea();
       }));
     });
+    if (p && typeof p.childSummary === 'function' && typeof p.setStartLevel === 'function') {
+      actions.appendChild(button('pa-btn pa-level-btn', t('levelBtn'), function () {
+        openLevels(child.id);
+      }));
+    }
     li.appendChild(actions);
 
     if (editing && editing.id === child.id) li.appendChild(editor(child, list));
@@ -665,8 +691,109 @@
       box.appendChild(row);
     } else if (editing.mode === 'delete') {
       box.appendChild(deleteForm(child));
+    } else if (editing.mode === 'level') {
+      levelEditor(box, child);
     }
     return box;
+  }
+
+  // ---------- Level change ----------
+
+  function isLevelEditor(id) {
+    return !!(editing && editing.id === id && editing.mode === 'level');
+  }
+
+  function openLevels(childId) {
+    var token = ++loadToken;
+    editing = { id: childId, mode: 'level', state: 'loading', levels: null, current: null, chosen: null };
+    adding = null;
+    renderArea();
+    var p = progress();
+    Promise.all([getRules(), loadLevels()]).then(function (res) {
+      if (token !== loadToken || !areaEl || !isLevelEditor(childId)) return;
+      var data = res[1];
+      var summary = null;
+      try {
+        if (!p || typeof p.childSummary !== 'function') throw new Error('childSummary missing');
+        summary = p.childSummary(res[0], childId, data.idsByLevel, new Date());
+      } catch (err) {
+        warn('childSummary failed', err);
+        summary = null;
+      }
+      var levels = Array.isArray(data.levelNumbers) ? data.levelNumbers.slice() : [];
+      if (!data.levelsOk || levels.length === 0 || !summary || typeof summary !== 'object') {
+        warn('the levels cannot be shown');
+        editing.state = 'fail';
+      } else {
+        editing.state = 'list';
+        editing.levels = levels;
+        editing.current = summary.currentLevel;
+      }
+      renderArea();
+    }).catch(function (err) {
+      warn('level change failed', err);
+      if (token !== loadToken || !areaEl || !isLevelEditor(childId)) return;
+      editing.state = 'fail';
+      renderArea();
+    });
+  }
+
+  function cancelRow() {
+    var row = el('div', 'pa-row');
+    row.appendChild(button('pa-btn', t('cancel'), closeEditor));
+    return row;
+  }
+
+  function levelEditor(box, child) {
+    var state = editing.state;
+    if (state === 'fail') {
+      box.appendChild(el('p', 'pa-note', t('levelsFail')));
+      box.appendChild(cancelRow());
+    } else if (state === 'list') {
+      box.appendChild(el('p', 'pa-label', t('chooseLevel')));
+      var grid = el('div', 'pa-levels');
+      editing.levels.forEach(function (n) {
+        var bt = button('pa-btn pa-level', levelText(n), function () {
+          if (!isLevelEditor(child.id) || editing.state !== 'list' || n === editing.current) return;
+          editing.chosen = n;
+          editing.state = 'confirm';
+          renderArea();
+        });
+        if (n === editing.current) {
+          bt.setAttribute('aria-pressed', 'true');
+          bt.className += ' pa-level-current';
+          bt.disabled = true;
+        } else {
+          bt.setAttribute('aria-pressed', 'false');
+        }
+        grid.appendChild(bt);
+      });
+      box.appendChild(grid);
+      box.appendChild(cancelRow());
+    } else if (state === 'confirm') {
+      var n = editing.chosen;
+      var key = n > editing.current ? 'forward' : 'backward';
+      var p = el('p', 'pa-label pa-level-confirm');
+      var parts = t(key).split('{name}');
+      p.appendChild(document.createTextNode(parts[0].replace('{n}', String(n))));
+      p.appendChild(nameSpan(child.name));
+      p.appendChild(document.createTextNode(parts.slice(1).join('').replace('{n}', String(n))));
+      box.appendChild(p);
+      var row = el('div', 'pa-row');
+      var levels = editing.levels.slice();
+      row.appendChild(button('pa-btn pa-primary', t('ok'), function () {
+        if (!isLevelEditor(child.id) || editing.state !== 'confirm') return;
+        var res = call('setStartLevel', [child.id, n, levels]);
+        if (res !== true && res !== false && res !== null && res !== undefined) {
+          warn('setStartLevel returned ' + res);
+        }
+        editing = null;
+        renderArea();
+      }));
+      row.appendChild(button('pa-btn', t('cancel'), closeEditor));
+      box.appendChild(row);
+    }
+    // 'loading': nothing new is shown.
   }
 
   function deleteForm(child) {
@@ -775,23 +902,33 @@
     return rulesPromise;
   }
 
-  // Resolves to { idsByLevel, items }: idsByLevel maps each level number to
+  // Resolves to { idsByLevel, items, levelNumbers, levelsOk }: levelNumbers
+  // are the integer levels of 0 or more listed in levels.json, in file order;
+  // levelsOk is false when levels.json failed or has no levels list.
+  // idsByLevel maps each level number to
   // its item ids in teaching order; items maps an id to { image, audio }, the
   // URLs resolved against the level file, as js/where-game.js does. Never
   // rejects: a level file that fails is left out, with console.warn.
   function loadLevels() {
     var idsByLevel = {};
     var items = {};
+    var levelNumbers = [];
+    var levelsOk = false;
     var contentBase;
     try {
       contentBase = new URL('content/', document.baseURI).href;
     } catch (err) {
       warn('content folder unknown', err);
-      return Promise.resolve({ idsByLevel: idsByLevel, items: items });
+      return Promise.resolve({ idsByLevel: idsByLevel, items: items, levelNumbers: levelNumbers, levelsOk: false });
     }
     return getJson(new URL('levels.json', contentBase).href)
       .then(function (data) {
-        var levels = (data && Array.isArray(data.levels)) ? data.levels : [];
+        levelsOk = !!(data && Array.isArray(data.levels));
+        var levels = levelsOk ? data.levels : [];
+        levels.forEach(function (entry) {
+          var n = entry && entry.level;
+          if (typeof n === 'number' && Math.floor(n) === n && n >= 0) levelNumbers.push(n);
+        });
         return Promise.all(levels.map(function (entry) {
           return loadLevel(entry, contentBase).then(function (res) {
             if (res) idsByLevel[res.level] = res.ids;
@@ -801,7 +938,7 @@
         warn('levels.json could not be loaded', err);
       })
       .then(function () {
-        return { idsByLevel: idsByLevel, items: items };
+        return { idsByLevel: idsByLevel, items: items, levelNumbers: levelNumbers, levelsOk: levelsOk };
       });
 
     function loadLevel(entry, base) {
