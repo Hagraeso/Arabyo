@@ -21,6 +21,8 @@
 // Area (pa-root): the children section (names, animals, add, rename, change
 // animal, delete, progress, level). A child with an empty name is first asked
 // for a name.
+// Backup: a section below the children list saves exportBackup() as a JSON
+// file; when backupDue() is true a reminder line above the list saves too.
 //
 // Level change: the level button of a child row opens an editor in that row
 // listing the level numbers of content/levels.json, in file order; the
@@ -107,6 +109,14 @@
     week: { ar: 'أيام اللعب هذا الأسبوع', sv: 'Speldagar denna vecka' },
     stars: { ar: 'النجوم', sv: 'Stjärnor' },
     listen: { ar: 'استمع', sv: 'Lyssna' },
+    backupHeading: { ar: 'النسخة الاحتياطية', sv: 'Säkerhetskopia' },
+    backupSave: { ar: 'احفظ نسخة', sv: 'Spara en kopia' },
+    backupFail: { ar: 'تعذر حفظ النسخة.', sv: 'Kopian kunde inte sparas.' },
+    backupDays: {
+      ar: 'آخر نسخة احتياطية منذ {d} يوما. احفظ نسخة الآن؟',
+      sv: 'Senaste säkerhetskopian är {d} dagar gammal. Spara en kopia nu?'
+    },
+    backupNever: { ar: 'لم تحفظ نسخة بعد', sv: 'Ingen kopia sparad än' },
     levelBtn: { ar: 'تغيير المستوى', sv: 'Byt nivå' },
     chooseLevel: { ar: 'اختر المستوى', sv: 'Välj nivå' },
     levelsFail: { ar: 'لا يمكن عرض المستويات الآن.', sv: 'Nivåerna kan inte visas just nu.' },
@@ -172,6 +182,7 @@
   var audioEl = null;
   var currentUrl = null;
   var soundToken = 0;
+  var backupFailed = false;  // the last save of a backup failed
 
   function warn(msg, err) {
     console.warn('Arabyo parents: ' + msg, err === undefined ? '' : err);
@@ -604,6 +615,7 @@
   }
 
   function renderChildren(body, list) {
+    reminderLine(body);
     body.appendChild(el('h2', 'pa-heading', t('children')));
     var ul = el('ul', 'pa-list');
     list.forEach(function (child, index) {
@@ -615,18 +627,17 @@
     if (list.length >= MAX_CHILDREN) {
       adding = null;
       body.appendChild(el('p', 'pa-note', t('max')));
-      return;
-    }
-    if (!adding) {
+    } else if (!adding) {
       body.appendChild(button('pa-btn pa-primary pa-add', t('add'), function () {
         loadToken++;
         adding = { animal: null };
         editing = null;
         renderArea();
       }));
-      return;
+    } else {
+      body.appendChild(addForm(list));
     }
-    body.appendChild(addForm(list));
+    backupSection(body);
   }
 
   function childRow(child, index, list) {
@@ -871,6 +882,100 @@
     box.appendChild(form);
     if (nameInput) nameInput.setAttribute('aria-label', t('name'));
     return box;
+  }
+
+  // ---------- Backup ----------
+
+  // The local calendar day of d as 'YYYY-MM-DD'.
+  function dayKey(d) {
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  // Runs inside the tap: downloads the backup file, then notes the day.
+  function saveBackup() {
+    var now;
+    var url = null;
+    var link = null;
+    try {
+      now = new Date();
+      var text = ArabyoProgress.exportBackup(now);
+      if (typeof text !== 'string') throw new Error('exportBackup gave no text');
+      url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      link = document.createElement('a');
+      link.href = url;
+      link.download = 'arabyo-backup-' + dayKey(now) + '.json';
+      document.body.appendChild(link);
+      link.click();
+      removeNode(link);
+    } catch (err) {
+      // Clean up at once, show the failure text, and do not note the day.
+      try { removeNode(link); } catch (e) { /* ignore */ }
+      try { if (url !== null) URL.revokeObjectURL(url); } catch (e) { warn('revoke failed', e); }
+      try { warn('backup save failed', err); } catch (e) { /* ignore */ }
+      try { backupFailed = true; renderArea(); } catch (e) { /* ignore */ }
+      return;
+    }
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (err) { warn('revoke failed', err); }
+    }, 30000);
+    backupFailed = false;
+    call('setLastBackupDay', [now]);
+    refresh();
+    renderArea();
+  }
+
+  // Whole calendar days from day to the local day of now, counted at local
+  // noon so a daylight-saving change cannot move the count; null if no day.
+  function daysSince(day, now) {
+    var m = typeof day === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(day) : null;
+    if (!m) return null;
+    var from = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 12);
+    var to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    var n = Math.round((to - from) / 86400000);
+    return isFinite(n) ? n : null;
+  }
+
+  // The reminder line above the children list, only when a backup is due.
+  function reminderLine(body) {
+    var p = progress();
+    if (!p || typeof p.backupDue !== 'function' || typeof p.exportBackup !== 'function') return;
+    var now = new Date();
+    if (safe('backupDue', function () { return p.backupDue(now); }) !== true) return;
+    var last;
+    try {
+      last = JSON.parse(p.exportBackup(now)).progress.lastBackupDay;
+    } catch (err) {
+      warn('could not read the last backup day', err);
+      return;
+    }
+    var text;
+    if (last === null) {
+      text = t('backupNever');
+    } else {
+      var d = daysSince(last, now);
+      if (d === null) {
+        warn('last backup day is not usable', last);
+        return;
+      }
+      text = t('backupDays').replace('{d}', String(d));
+    }
+    var box = el('div', 'pa-section pa-reminder');
+    box.appendChild(el('p', 'pa-note', text));
+    var row = el('div', 'pa-row');
+    row.appendChild(button('pa-btn pa-primary', t('backupSave'), saveBackup));
+    box.appendChild(row);
+    body.appendChild(box);
+  }
+
+  function backupSection(body) {
+    var box = section(body, 'backupHeading');
+    box.className += ' pa-backup';
+    var row = el('div', 'pa-row');
+    row.appendChild(button('pa-btn pa-primary', t('backupSave'), saveBackup));
+    box.appendChild(row);
+    if (backupFailed) box.appendChild(el('p', 'pa-note', t('backupFail')));
   }
 
   // ---------- Progress view: data (read only) ----------
@@ -1233,6 +1338,7 @@
       editing = null;
       adding = null;
       viewing = null;
+      backupFailed = false;
       loadToken++;
       stopSound();
       areaEl = el('div', 'pa-root');
@@ -1251,6 +1357,7 @@
     editing = null;
     adding = null;
     viewing = null;
+    backupFailed = false;
     loadToken++;
     stopSound();
     stopIdle();
