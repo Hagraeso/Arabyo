@@ -24,6 +24,7 @@
 // Backup: a section below the children list saves exportBackup() as a JSON
 // file; when backupDue() is true a reminder line above the list saves too.
 // Restore reads a chosen file on the device only; nothing is uploaded.
+// Home Screen: on iPad/iPhone outside the Home Screen, js/home-screen.js adds its steps below the reminder line.
 //
 // Level change: the level button of a child row opens an editor in that row
 // listing the level numbers of content/levels.json, in file order; the
@@ -648,6 +649,8 @@
 
   function renderChildren(body, list) {
     reminderLine(body);
+    var hs = window.ArabyoHomeScreen;
+    if (hs && typeof hs.render === 'function') safe('ArabyoHomeScreen.render', function () { return hs.render(body, lang); });
     body.appendChild(el('h2', 'pa-heading', t('children')));
     var ul = el('ul', 'pa-list');
     list.forEach(function (child, index) {
