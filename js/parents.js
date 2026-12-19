@@ -19,7 +19,19 @@
 // No sound, no lockout, nothing stored.
 //
 // Area (pa-root): the children section (names, animals, add, rename, change
-// animal, delete). A child with an empty name is first asked for a name.
+// animal, delete, progress). A child with an empty name is first asked for
+// a name.
+//
+// Progress view: the Progress button of a child row opens that child's
+// progress view inside the area, in place of the children list; Back returns
+// to the list. It is read only: the rules are loaded once with loadRules()
+// (null if that fails), each level file named in content/levels.json is
+// fetched (a level file that fails is left out, with console.warn), and the
+// view shows only what ArabyoProgress.childSummary() returns. It writes
+// nothing. Each word is its photo and a play button; the Arabic word is played
+// on one shared Audio element as a Blob URL, after a silent WAV played inside
+// the tap (as in js/where-game.js). Only one sound plays at a time; Back,
+// opening another view and closing the area stop it.
 // When the area closes the picker or the corner button is set through
 // window.ArabyoChildren (showPicker, hidePicker, refresh) only; this file
 // never creates or removes .cp-root or .cp-corner itself.
@@ -73,6 +85,28 @@
     },
     noMatch: { ar: 'الاسم غير مطابق.', sv: 'Namnet stämmer inte.' },
     noChildren: { ar: 'لا يمكن عرض الأطفال الآن.', sv: 'Barnen kan inte visas just nu.' },
+    progressBtn: { ar: 'التقدم', sv: 'Framsteg' },
+    back: { ar: 'رجوع', sv: 'Tillbaka' },
+    currentLevel: { ar: 'المستوى الحالي', sv: 'Nuvarande nivå' },
+    levelN: { ar: 'المستوى {n}', sv: 'Nivå {n}' },
+    finished: { ar: 'المستويات المكتملة', sv: 'Avklarade nivåer' },
+    noneYet: { ar: 'لا يوجد بعد', sv: 'Inga än' },
+    skipped: { ar: 'تخطاه ولي الأمر', sv: 'Hoppades över av förälder' },
+    learned: { ar: 'كلمات تعلمها', sv: 'Inlärda ord' },
+    learning: { ar: 'كلمات يتعلمها الآن', sv: 'Ord som övas' },
+    help: { ar: 'كلمات تحتاج مساعدة', sv: 'Ord som behöver hjälp' },
+    noWords: { ar: 'لا توجد كلمات بعد', sv: 'Inga ord än' },
+    lastPlayed: { ar: 'آخر يوم لعب', sv: 'Senast spelat' },
+    notPlayed: { ar: 'لم يلعب بعد', sv: 'Har inte spelat än' },
+    week: { ar: 'أيام اللعب هذا الأسبوع', sv: 'Speldagar denna vecka' },
+    stars: { ar: 'النجوم', sv: 'Stjärnor' },
+    listen: { ar: 'استمع', sv: 'Lyssna' },
+    months: {
+      ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+      sv: ['januari', 'februari', 'mars', 'april', 'maj', 'juni',
+        'juli', 'augusti', 'september', 'oktober', 'november', 'december']
+    },
     animals: {
       ar: { cat: 'قطة', dog: 'كلب', duck: 'بطة', elephant: 'فيل', fish: 'سمكة', lion: 'أسد' },
       sv: { cat: 'Katt', dog: 'Hund', duck: 'Anka', elephant: 'Elefant', fish: 'Fisk', lion: 'Lejon' }
@@ -86,6 +120,13 @@
     '<path d="M12 46c0-8 5-13 12-13s12 5 12 13z" fill="#ffffff"/>' +
     '<circle cx="42" cy="27" r="5.5" fill="#ffffff"/>' +
     '<path d="M33 48c0-6 4-11 9-11s9 5 9 11z" fill="#ffffff"/>' +
+    '</svg>';
+
+  var SPEAKER_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>' +
+    '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" ' +
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
     '</svg>';
 
   var lang = readLang();
@@ -102,6 +143,14 @@
   // Area state: which child form is open.
   var editing = null; // { id, mode: 'rename' | 'animal' | 'delete', noMatch }
   var adding = null;  // { animal }
+  // Progress view: { childId, summary, items } once its data has loaded.
+  var viewing = null;
+  var loadToken = 0;    // a newer open, Back or close throws away a stale load
+  var rulesPromise = null;
+  // Sound of the progress view: one shared element, one Blob URL at a time.
+  var audioEl = null;
+  var currentUrl = null;
+  var soundToken = 0;
 
   function warn(msg, err) {
     console.warn('Arabyo parents: ' + msg, err === undefined ? '' : err);
@@ -456,8 +505,13 @@
 
     var list = progress() ? listChildren() : null;
     if (!list) {
+      viewing = null;
       body.appendChild(el('p', 'pa-note', t('noChildren')));
       return;
+    }
+    if (viewing) {
+      if (renderView(body, list)) return;
+      viewing = null;
     }
     for (var i = 0; i < list.length; i++) {
       if (list[i] && typeof list[i].id === 'string' &&
@@ -544,6 +598,7 @@
     }
     if (!adding) {
       body.appendChild(button('pa-btn pa-primary pa-add', t('add'), function () {
+        loadToken++;
         adding = { animal: null };
         editing = null;
         renderArea();
@@ -563,8 +618,17 @@
     li.appendChild(head);
 
     var actions = el('div', 'pa-row');
+    var p = progress();
+    if (p && typeof p.childSummary === 'function') {
+      actions.appendChild(button('pa-btn pa-progress', t('progressBtn'), function () {
+        editing = null;
+        adding = null;
+        openView(child.id);
+      }));
+    }
     [['rename', 'rename'], ['animal', 'animal'], ['delete', 'del']].forEach(function (pair) {
       actions.appendChild(button('pa-btn', t(pair[1]), function () {
+        loadToken++;
         editing = { id: child.id, mode: pair[0], noMatch: false };
         adding = null;
         renderArea();
@@ -682,12 +746,358 @@
     return box;
   }
 
+  // ---------- Progress view: data (read only) ----------
+
+  function getJson(url) {
+    return fetch(url).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + url);
+      return res.json();
+    });
+  }
+
+  // Resolves to the rules, or null if they cannot be loaded. Loaded once.
+  function getRules() {
+    if (!rulesPromise) {
+      var p = progress();
+      rulesPromise = new Promise(function (resolve) {
+        try {
+          if (!p || typeof p.loadRules !== 'function') throw new Error('loadRules missing');
+          Promise.resolve(p.loadRules()).then(resolve, function (err) {
+            warn('rules could not be loaded', err);
+            resolve(null);
+          });
+        } catch (err) {
+          warn('rules could not be loaded', err);
+          resolve(null);
+        }
+      });
+    }
+    return rulesPromise;
+  }
+
+  // Resolves to { idsByLevel, items }: idsByLevel maps each level number to
+  // its item ids in teaching order; items maps an id to { image, audio }, the
+  // URLs resolved against the level file, as js/where-game.js does. Never
+  // rejects: a level file that fails is left out, with console.warn.
+  function loadLevels() {
+    var idsByLevel = {};
+    var items = {};
+    var contentBase;
+    try {
+      contentBase = new URL('content/', document.baseURI).href;
+    } catch (err) {
+      warn('content folder unknown', err);
+      return Promise.resolve({ idsByLevel: idsByLevel, items: items });
+    }
+    return getJson(new URL('levels.json', contentBase).href)
+      .then(function (data) {
+        var levels = (data && Array.isArray(data.levels)) ? data.levels : [];
+        return Promise.all(levels.map(function (entry) {
+          return loadLevel(entry, contentBase).then(function (res) {
+            if (res) idsByLevel[res.level] = res.ids;
+          });
+        }));
+      }, function (err) {
+        warn('levels.json could not be loaded', err);
+      })
+      .then(function () {
+        return { idsByLevel: idsByLevel, items: items };
+      });
+
+    function loadLevel(entry, base) {
+      var level = entry && entry.level;
+      if (typeof level !== 'number' || Math.floor(level) !== level || level < 0 ||
+          typeof entry.folder !== 'string' || !entry.folder ||
+          typeof entry.file !== 'string' || !entry.file) {
+        warn('a levels.json entry is not usable', entry);
+        return Promise.resolve(null);
+      }
+      var levelHref;
+      try {
+        levelHref = new URL(entry.file, new URL(entry.folder + '/', base).href).href;
+      } catch (err) {
+        warn('level ' + level + ' file unknown', err);
+        return Promise.resolve(null);
+      }
+      return getJson(levelHref).then(function (file) {
+        var raw = (file && Array.isArray(file.items)) ? file.items : [];
+        var ids = [];
+        raw.forEach(function (item) {
+          if (!item || typeof item.id !== 'string' || !item.id) return;
+          ids.push(item.id);
+          if (Object.prototype.hasOwnProperty.call(items, item.id)) return;
+          var info = { image: null, audio: null };
+          try {
+            if (typeof item.image === 'string' && item.image) {
+              info.image = new URL(item.image, levelHref).href;
+            }
+            if (typeof item.audioAr === 'string' && item.audioAr) {
+              info.audio = new URL(item.audioAr, levelHref).href;
+            }
+          } catch (err) {
+            warn('a file path of ' + item.id + ' is not usable', err);
+          }
+          items[item.id] = info;
+        });
+        return { level: level, ids: ids };
+      }, function (err) {
+        warn('level ' + level + ' file could not be loaded; left out', err);
+        return null;
+      });
+    }
+  }
+
+  function openView(childId) {
+    stopSound();
+    var token = ++loadToken;
+    var p = progress();
+    Promise.all([getRules(), loadLevels()]).then(function (res) {
+      if (token !== loadToken || !areaEl) return;
+      var summary = null;
+      try {
+        if (!p || typeof p.childSummary !== 'function') throw new Error('childSummary missing');
+        summary = p.childSummary(res[0], childId, res[1].idsByLevel, new Date());
+      } catch (err) {
+        warn('childSummary failed', err);
+        summary = null;
+      }
+      if (!summary || typeof summary !== 'object') {
+        if (summary === null) warn('no summary for this child');
+        viewing = null;
+        renderArea();
+        return;
+      }
+      viewing = { childId: childId, summary: summary, items: res[1].items };
+      renderArea();
+    }).catch(function (err) {
+      warn('progress view failed', err);
+      if (token !== loadToken || !areaEl) return;
+      viewing = null;
+      renderArea();
+    });
+  }
+
+  function closeView() {
+    loadToken++;
+    stopSound();
+    viewing = null;
+    renderArea();
+  }
+
+  // ---------- Progress view: sound ----------
+
+  function getAudio() {
+    if (!audioEl) {
+      audioEl = new Audio();
+      audioEl.preload = 'auto';
+    }
+    return audioEl;
+  }
+
+  function revokeCurrent() {
+    if (!currentUrl) return;
+    try { URL.revokeObjectURL(currentUrl); } catch (err) { warn('revoke failed', err); }
+    currentUrl = null;
+  }
+
+  function stopSound() {
+    soundToken++;
+    try {
+      if (audioEl) audioEl.pause();
+    } catch (err) {
+      warn('pause failed', err);
+    }
+    revokeCurrent();
+  }
+
+  // A tiny silent WAV, the same as in js/where-game.js. Played inside the tap
+  // so iPad Safari lets this element play the word after the fetch.
+  function silentWavBlob() {
+    var samples = 800; // 0.1 s at 8 kHz, 8-bit mono
+    var buf = new ArrayBuffer(44 + samples);
+    var v = new DataView(buf);
+    function str(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + samples, true); str(8, 'WAVE');
+    str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    str(36, 'data'); v.setUint32(40, samples, true);
+    for (var i = 0; i < samples; i++) v.setUint8(44 + i, 128);
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  function startPlay(a, label) {
+    var pr = a.play();
+    if (pr && typeof pr.catch === 'function') {
+      pr.catch(function (err) { warn(label, err); });
+    }
+  }
+
+  function playWord(url) {
+    stopSound();
+    var token = soundToken;
+    try {
+      var a = getAudio();
+      currentUrl = URL.createObjectURL(silentWavBlob());
+      a.src = currentUrl;
+      startPlay(a, 'audio unlock failed');
+    } catch (err) {
+      warn('audio unlock failed', err);
+    }
+    try {
+      fetch(url)
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        })
+        .then(function (blob) {
+          if (token !== soundToken) return;
+          var a = getAudio();
+          var u = URL.createObjectURL(blob);
+          revokeCurrent();
+          currentUrl = u;
+          a.src = u;
+          var pr = a.play();
+          if (pr && typeof pr.catch === 'function') {
+            pr.catch(function (err) {
+              if (token === soundToken) warn('could not play ' + url, err);
+            });
+          }
+        })
+        .catch(function (err) {
+          if (token === soundToken) warn('could not play ' + url, err);
+        });
+    } catch (err) {
+      warn('could not play ' + url, err);
+    }
+  }
+
+  // ---------- Progress view: drawing ----------
+
+  function levelText(n) {
+    return t('levelN').replace('{n}', String(n));
+  }
+
+  // 'YYYY-MM-DD' as day, month name and year, read from the text itself so
+  // no time zone can move it.
+  function dateText(day) {
+    var m = typeof day === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(day) : null;
+    var month = m ? parseInt(m[2], 10) : 0;
+    if (!m || month < 1 || month > 12) return String(day);
+    return parseInt(m[3], 10) + ' ' + TEXT.months[lang][month - 1] + ' ' + m[1];
+  }
+
+  function numbers(list) {
+    return Array.isArray(list) ? list.filter(function (n) {
+      return typeof n === 'number' && isFinite(n);
+    }) : [];
+  }
+
+  function section(body, headingKey) {
+    var box = el('section', 'pa-section');
+    box.appendChild(el('h2', 'pa-heading', t(headingKey)));
+    body.appendChild(box);
+    return box;
+  }
+
+  function wordTile(id, index, items) {
+    var info = (typeof id === 'string' && Object.prototype.hasOwnProperty.call(items, id)) ? items[id] : null;
+    var tile = el('div', 'pa-word');
+    var circle = el('div', 'pa-placeholder');
+    circle.style.backgroundColor = PALETTE[index % PALETTE.length];
+    if (info && info.image) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.draggable = false;
+      img.addEventListener('error', function () {
+        warn('photo failed for ' + id);
+        removeNode(img);
+      });
+      img.src = info.image;
+      circle.appendChild(img);
+    }
+    tile.appendChild(circle);
+    if (info && info.audio) {
+      var bt = button('pa-play', undefined, function () { playWord(info.audio); });
+      bt.setAttribute('aria-label', t('listen'));
+      bt.innerHTML = SPEAKER_SVG;
+      tile.appendChild(bt);
+    }
+    return tile;
+  }
+
+  function wordList(body, headingKey, ids, items) {
+    var box = section(body, headingKey);
+    var list = Array.isArray(ids) ? ids : [];
+    if (list.length === 0) {
+      box.appendChild(el('p', 'pa-note', t('noWords')));
+      return;
+    }
+    var grid = el('div', 'pa-words');
+    list.forEach(function (id, i) { grid.appendChild(wordTile(id, i, items)); });
+    box.appendChild(grid);
+  }
+
+  // Draws the open progress view; false if its child is no longer there.
+  function renderView(body, list) {
+    var child = null;
+    var index = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === viewing.childId) { child = list[i]; index = i; break; }
+    }
+    if (!child) return false;
+    var s = viewing.summary;
+    var items = viewing.items || {};
+
+    var view = el('section', 'pa-progress-view');
+    body.appendChild(view);
+    var top = el('div', 'pa-row');
+    top.appendChild(button('pa-btn pa-back', t('back'), closeView));
+    view.appendChild(top);
+
+    var head = el('div', 'pa-child-head');
+    var face = el('div', 'pa-face');
+    photo(face, child.animal, index);
+    head.appendChild(face);
+    head.appendChild(nameSpan(child.name));
+    view.appendChild(head);
+
+    section(view, 'currentLevel').appendChild(el('p', 'pa-level-line', levelText(s.currentLevel)));
+
+    var fin = section(view, 'finished');
+    var finished = numbers(s.levelsFinished);
+    if (finished.length === 0) fin.appendChild(el('p', 'pa-note', t('noneYet')));
+    finished.forEach(function (n) { fin.appendChild(el('p', 'pa-level-line', levelText(n))); });
+    numbers(s.skippedLevels).forEach(function (n) {
+      if (finished.indexOf(n) !== -1) return;
+      var line = el('p', 'pa-level-line', levelText(n) + ' ');
+      line.appendChild(el('span', 'pa-skipped', t('skipped')));
+      fin.appendChild(line);
+    });
+
+    var help = Array.isArray(s.needsHelp) ? s.needsHelp : [];
+    var learning = (Array.isArray(s.stillLearning) ? s.stillLearning : []).filter(function (id) {
+      return help.indexOf(id) === -1;
+    });
+    wordList(view, 'learned', s.learned, items);
+    wordList(view, 'learning', learning, items);
+    wordList(view, 'help', help, items);
+
+    section(view, 'lastPlayed').appendChild(el('p', 'pa-level-line',
+      s.lastPlayedDay === null || s.lastPlayedDay === undefined ? t('notPlayed') : dateText(s.lastPlayedDay)));
+    section(view, 'week').appendChild(el('p', 'pa-level-line', String(s.daysThisWeek)));
+    section(view, 'stars').appendChild(el('p', 'pa-level-line', String(s.stars)));
+    return true;
+  }
+
   function openArea() {
     try {
       removeNode(gateEl);
       gateEl = null;
       editing = null;
       adding = null;
+      viewing = null;
+      loadToken++;
+      stopSound();
       areaEl = el('div', 'pa-root');
       document.body.appendChild(areaEl);
       renderArea();
@@ -703,6 +1113,9 @@
     areaEl = null;
     editing = null;
     adding = null;
+    viewing = null;
+    loadToken++;
+    stopSound();
     stopIdle();
     var c = children();
     var list = progress() ? listChildren() : null;
