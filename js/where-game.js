@@ -30,6 +30,9 @@
 // child's days played, except in fallback mode.
 //
 // Nothing new is shown to the child: no progress, no text, no extra screen.
+// On the start screen only, a second round button showing the letter alef
+// (the agreed letters-board exception) sits next to play and opens
+// window.ArabyoLetters when it exists; it never starts a round or records.
 // Every icon is an inline SVG with no text: nothing written appears on the
 // child's screens.
 //
@@ -462,7 +465,20 @@
         showPlayButton();
       }
     });
-    root.appendChild(play);
+    var row = el('div', 'wg-start-row');
+    row.appendChild(play);
+    if (window.ArabyoLetters && typeof window.ArabyoLetters.open === 'function') {
+      var letters = el('button', 'wg-letters');
+      letters.type = 'button';
+      letters.setAttribute('aria-label', 'letters');
+      letters.textContent = '\u0623';
+      letters.addEventListener('click', function () {
+        if (inRound) return;
+        try { window.ArabyoLetters.open(); } catch (err) { warn('letters board failed', err); }
+      });
+      row.appendChild(letters);
+    }
+    root.appendChild(row);
   }
 
   function startRound() {

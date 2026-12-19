@@ -15,7 +15,7 @@
 // example ?v=2) go straight to the network and are never cached here.
 // Caches whose names start with 'arabyo-content-' are never deleted.
 
-const SHELL_CACHE = 'arabyo-shell-v7';
+const SHELL_CACHE = 'arabyo-shell-v8';
 const CONTENT_PREFIX = 'arabyo-content-';
 
 // Every file the empty app needs to start. All paths are relative to this
@@ -32,7 +32,37 @@ const SHELL = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
+  './js/letters-board.js',
+  './content/letters/letterNames.json',
+  './content/letters/alef.mp3',
+  './content/letters/beh.mp3',
+  './content/letters/teh.mp3',
+  './content/letters/theh.mp3',
+  './content/letters/jeem.mp3',
+  './content/letters/hah.mp3',
+  './content/letters/khah.mp3',
+  './content/letters/dal.mp3',
+  './content/letters/thal.mp3',
+  './content/letters/reh.mp3',
+  './content/letters/zain.mp3',
+  './content/letters/seen.mp3',
+  './content/letters/sheen.mp3',
+  './content/letters/sad.mp3',
+  './content/letters/dad.mp3',
+  './content/letters/tah.mp3',
+  './content/letters/zah.mp3',
+  './content/letters/ain.mp3',
+  './content/letters/ghain.mp3',
+  './content/letters/feh.mp3',
+  './content/letters/qaf.mp3',
+  './content/letters/kaf.mp3',
+  './content/letters/lam.mp3',
+  './content/letters/meem.mp3',
+  './content/letters/noon.mp3',
+  './content/letters/heh.mp3',
+  './content/letters/waw.mp3',
+  './content/letters/yeh.mp3'
 ];
 
 // Install: download and store the whole shell, then activate right away.
