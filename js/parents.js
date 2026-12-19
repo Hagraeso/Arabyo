@@ -25,6 +25,7 @@
 // file; when backupDue() is true a reminder line above the list saves too.
 // Restore reads a chosen file on the device only; nothing is uploaded.
 // Home Screen: on iPad/iPhone outside the Home Screen, js/home-screen.js adds its steps below the reminder line.
+// Travel: js/offline.js adds its download section below the backup section.
 //
 // Level change: the level button of a child row opens an editor in that row
 // listing the level numbers of content/levels.json, in file order; the
@@ -674,6 +675,8 @@
       body.appendChild(addForm(list));
     }
     backupSection(body);
+    var off = window.ArabyoOffline;
+    if (off && typeof off.render === 'function') safe('ArabyoOffline.render', function () { return off.render(body, lang); });
   }
 
   function childRow(child, index, list) {
@@ -1514,6 +1517,8 @@
     loadToken++;
     stopSound();
     stopIdle();
+    var off = window.ArabyoOffline;
+    if (off && typeof off.close === 'function') safe('ArabyoOffline.close', function () { return off.close(); });
     var c = children();
     var list = progress() ? listChildren() : null;
     if (list && c) {
