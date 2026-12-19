@@ -740,6 +740,8 @@
   // A summary of the child for the parents' area. idsByLevel is
   // { level: [item ids] }. Words of skipped levels count as learned only if
   // the child really mastered them. Returns null for an unknown child.
+  // It also returns skippedLevels, a sorted copy of the child's skipped
+  // levels with duplicates removed.
   function childSummary(rules, id, idsByLevel, now) {
     load(now);
     var c = getChild(id);
@@ -801,6 +803,9 @@
       if (d >= monday && d <= sunday) week[d] = true;
     });
 
+    var skipped = c.skippedLevels.slice().sort(function (a, b) { return a - b; });
+    var skippedLevels = skipped.filter(function (n, i) { return i === 0 || n !== skipped[i - 1]; });
+
     return {
       currentLevel: currentLevel,
       levelsFinished: levelsFinished,
@@ -809,7 +814,8 @@
       needsHelp: needsHelp,
       lastPlayedDay: lastPlayedDay,
       daysThisWeek: Object.keys(week).length,
-      stars: c.stars
+      stars: c.stars,
+      skippedLevels: skippedLevels
     };
   }
 
