@@ -24,6 +24,11 @@
 // feedback); otherwise window.ArabyoWhereGame.toStart() ends any round and
 // the picker is shown.
 //
+// hidePicker() removes the picker if it is shown and changes no child. At the
+// start of refresh() the active child is read again from
+// ArabyoProgress.activeChildId() (used when that child is in the list), and a
+// picker that is no longer in the document is forgotten.
+//
 // Both layers are placed in the page before the letters board, so the board
 // covers them. This file writes nothing itself; only setActiveChild in
 // js/progress.js saves the choice. Any failure is logged with console.warn
@@ -171,9 +176,22 @@
     showPicker();
   }
 
+  function hidePicker() {
+    removeNode(picker);
+    picker = null;
+  }
+
   function refresh() {
     try {
       var list = readList();
+      try {
+        var p = api();
+        var id = (p && typeof p.activeChildId === 'function') ? p.activeChildId() : null;
+        if (list && hasId(list, id)) activeId = id;
+      } catch (err) {
+        warn('could not read the active child', err);
+      }
+      if (picker && !document.body.contains(picker)) picker = null;
       var child = list ? hasId(list, activeId) : null;
       if (!list || list.length < 2 || !child || picker || document.querySelector('.cp-root')) {
         removeNode(corner);
@@ -231,7 +249,7 @@
     showPicker();
   }
 
-  window.ArabyoChildren = { showPicker: showPicker, refresh: refresh };
+  window.ArabyoChildren = { showPicker: showPicker, refresh: refresh, hidePicker: hidePicker };
 
   try {
     if (document.readyState === 'loading') {

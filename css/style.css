@@ -328,6 +328,9 @@ body {
     max(3vmin, env(safe-area-inset-left));
 }
 
+/* Lifts the letters board above the parents' icon (js/parents.js). */
+.lb-root { z-index: 4; }
+
 .lb-home {
   flex: 0 0 auto;
   align-self: flex-start;
@@ -483,6 +486,300 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .cp-root {
+    animation: none;
+  }
+}
+
+/* ---------- Parents' icon, gate and area (js/parents.js) ---------- */
+
+/* Stacking: game 1, picker and corner photo 2, this icon 3, letters board 4,
+   gate and area 5. Set here in CSS only. */
+.pa-icon {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  position: fixed;
+  z-index: 3;
+  top: max(3vmin, env(safe-area-inset-top));
+  right: max(3vmin, env(safe-area-inset-right));
+  width: clamp(48px, 10vmin, 64px);
+  height: clamp(48px, 10vmin, 64px);
+  border-radius: 50%;
+  box-shadow: 0 0.6vmin 1.6vmin rgba(0, 0, 0, 0.15);
+}
+
+.pa-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pa-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: #e4572e;
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+}
+
+.pa-dot[hidden] {
+  display: none;
+}
+
+.pa-gate,
+.pa-root {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #fbfaf7;
+  color: #222222;
+  font-size: 18px;
+  line-height: 1.5;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  animation: pa-fade 0.2s ease-out;
+}
+
+.pa-gate input,
+.pa-root input {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.pa-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto 16px;
+}
+
+.pa-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.pa-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid #c9c4ba;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #222222;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pa-primary {
+  background: #2f7d6b;
+  border-color: #2f7d6b;
+  color: #ffffff;
+}
+
+.pa-danger {
+  background: #b03a2e;
+  border-color: #b03a2e;
+  color: #ffffff;
+}
+
+.pa-gate-form,
+.pa-body {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.pa-gate-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  max-width: 420px;
+  padding-top: 8vh;
+}
+
+.pa-question {
+  font-size: 22px;
+}
+
+.pa-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #c9c4ba;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #222222;
+  font: inherit;
+  font-size: 16px;
+}
+
+.pa-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pa-label {
+  margin: 0;
+}
+
+.pa-rule,
+.pa-note {
+  margin: 0;
+  color: #6b4e16;
+}
+
+.pa-rule[hidden] {
+  display: none;
+}
+
+.pa-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pa-heading {
+  margin: 8px 0 12px;
+  font-size: 20px;
+}
+
+.pa-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pa-child,
+.pa-first,
+.pa-adding {
+  padding: 12px;
+  border: 1px solid #e3ded4;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.pa-first {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.pa-first .pa-form {
+  width: 100%;
+  max-width: 420px;
+}
+
+.pa-child-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.pa-name {
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pa-editor {
+  margin-top: 12px;
+}
+
+.pa-face {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.pa-face-big {
+  width: 120px;
+  height: 120px;
+}
+
+.pa-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.pa-animals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.pa-animal {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 64px;
+  height: 64px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pa-animal.pa-chosen {
+  box-shadow: 0 0 0 4px #2f7d6b;
+}
+
+.pa-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@keyframes pa-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-gate,
+  .pa-root {
     animation: none;
   }
 }
