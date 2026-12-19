@@ -397,3 +397,92 @@ body {
     box-shadow: 0 0.4vmin 1vmin rgba(0, 0, 0, 0.12);
   }
 }
+
+/* ---------- Child picker and corner button (js/children.js) ---------- */
+
+.cp-child,
+.cp-corner {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cp-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--bg);
+  padding:
+    max(3vmin, env(safe-area-inset-top))
+    max(3vmin, env(safe-area-inset-right))
+    max(3vmin, env(safe-area-inset-bottom))
+    max(3vmin, env(safe-area-inset-left));
+  animation: cp-fade 0.25s ease-out;
+}
+
+.cp-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: max(32px, 5vmin);
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 1vmin;
+}
+
+.cp-child {
+  flex: 0 0 auto;
+  width: max(120px, 24vmin);
+  height: max(120px, 24vmin);
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 1vmin 3vmin rgba(0, 0, 0, 0.12);
+}
+
+.cp-corner {
+  position: fixed;
+  z-index: 2;
+  top: max(3vmin, env(safe-area-inset-top));
+  left: max(3vmin, env(safe-area-inset-left));
+  width: clamp(48px, 10vmin, 64px);
+  height: clamp(48px, 10vmin, 64px);
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0.6vmin 1.6vmin rgba(0, 0, 0, 0.15);
+}
+
+.cp-child img,
+.cp-corner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes cp-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-root {
+    animation: none;
+  }
+}

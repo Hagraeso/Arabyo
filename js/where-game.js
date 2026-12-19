@@ -36,6 +36,9 @@
 // Every icon is an inline SVG with no text: nothing written appears on the
 // child's screens.
 //
+// isBusy() is true only while correct-answer feedback runs, and toStart()
+// (refused while busy) stops the sound, ends any round and shows play.
+//
 // Any failure is logged with console.warn only; the child never sees an error.
 (function () {
   'use strict';
@@ -443,6 +446,8 @@
   var available = [];
   var allIds = [];
   var inRound = false;
+  var roundNo = 0;          // changes when a round starts and on toStart()
+  var busyCorrect = false;  // correct-answer sound and its advance running
 
   function clearRoot() {
     while (root.firstChild) root.removeChild(root.firstChild);
@@ -482,6 +487,7 @@
   }
 
   function startRound() {
+    var my = ++roundNo;
     var pool = available.slice();
     var ids = pool.map(function (item) { return item.id; });
     var byId = {};
@@ -516,17 +522,18 @@
     var index = 0;
 
     function next() {
+      if (my !== roundNo) return;
       if (index >= questions.length) {
-        showStar();
+        showStar(my);
         return;
       }
       var q = questions[index++];
-      showQuestion(q.item, q.count, pool, next);
+      showQuestion(q.item, q.count, pool, next, my);
     }
     next();
   }
 
-  function showQuestion(item, count, pool, onDone) {
+  function showQuestion(item, count, pool, onDone, my) {
     clearRoot();
     var busy = false;
     var advanced = false;
@@ -558,6 +565,7 @@
       if (choice === item) correctCard = card;
 
       card.addEventListener('click', function () {
+        if (my !== roundNo) return;
         if (busy) return;
         if (!answered) {
           answered = true;
@@ -565,11 +573,14 @@
         }
         if (choice === item) {
           busy = true;
+          busyCorrect = true;
           card.classList.remove('pulse');
           card.classList.add('correct');
           var advance = function () {
             if (advanced) return;
             advanced = true;
+            busyCorrect = false;
+            if (my !== roundNo) return;
             try { onDone(); } catch (err) { warn('next question failed', err); returnToStart(); }
           };
           var p;
@@ -601,10 +612,12 @@
     });
 
     speaker.addEventListener('click', function () {
+      if (my !== roundNo) return;
       if (busy) return;
       playQuiet(item.audioAr);
     });
     flag.addEventListener('click', function () {
+      if (my !== roundNo) return;
       if (busy) return;
       playQuiet(item.audioSv);
     });
@@ -614,7 +627,7 @@
     playQuiet(item.audioAr);
   }
 
-  function showStar() {
+  function showStar(my) {
     clearRoot();
     var star = el('div', 'wg-star');
     star.innerHTML = ICON_STAR;
@@ -633,6 +646,7 @@
     }
     refreshAvailable();
     setTimeout(function () {
+      if (my !== roundNo) return;
       try { showPlayButton(); } catch (err) { warn('could not show play button', err); }
     }, STAR_MS);
   }
@@ -652,6 +666,21 @@
     } catch (err) {
       warn('availability refresh failed', err);
     }
+  }
+
+  // True only while a correct-answer sound and its advance are running.
+  function isBusy() {
+    return busyCorrect;
+  }
+
+  // Ends any round and shows the play button. Refused (false) while busy.
+  function toStart() {
+    if (busyCorrect) return false;
+    roundNo++;
+    playToken++;
+    stopCurrent();
+    if (root && available.length >= MIN_ITEMS) showPlayButton();
+    return true;
   }
 
   function returnToStart() {
@@ -705,7 +734,7 @@
   }
 
   // For tests only; the child never sees this.
-  window.ArabyoWhereGame = { buildQuestions: buildQuestions };
+  window.ArabyoWhereGame = { buildQuestions: buildQuestions, isBusy: isBusy, toStart: toStart };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
