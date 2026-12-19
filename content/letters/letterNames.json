@@ -1,0 +1,38 @@
+{
+  "_comment": [
+    "Real human recordings of the NAMES of the Arabic letters (ألف، باء ...).",
+    "These are letter NAMES, not the bare phoneme sounds taught on the age-3 phonics cards.",
+    "Never map these onto phonics items; those keep using TTS in phoneme mode.",
+    "Files live in public/audio/letters/. Source and licence are documented in CREDITS.md."
+  ],
+  "letters": [
+    { "letter": "ا", "name": "أَلِف", "file": "/audio/letters/alef.mp3" },
+    { "letter": "ب", "name": "بَاء", "file": "/audio/letters/beh.mp3" },
+    { "letter": "ت", "name": "تَاء", "file": "/audio/letters/teh.mp3" },
+    { "letter": "ث", "name": "ثَاء", "file": "/audio/letters/theh.mp3" },
+    { "letter": "ج", "name": "جِيم", "file": "/audio/letters/jeem.mp3" },
+    { "letter": "ح", "name": "حَاء", "file": "/audio/letters/hah.mp3" },
+    { "letter": "خ", "name": "خَاء", "file": "/audio/letters/khah.mp3" },
+    { "letter": "د", "name": "دَال", "file": "/audio/letters/dal.mp3" },
+    { "letter": "ذ", "name": "ذَال", "file": "/audio/letters/thal.mp3" },
+    { "letter": "ر", "name": "رَاء", "file": "/audio/letters/reh.mp3" },
+    { "letter": "ز", "name": "زَاي", "file": "/audio/letters/zain.mp3" },
+    { "letter": "س", "name": "سِين", "file": "/audio/letters/seen.mp3" },
+    { "letter": "ش", "name": "شِين", "file": "/audio/letters/sheen.mp3" },
+    { "letter": "ص", "name": "صَاد", "file": "/audio/letters/sad.mp3" },
+    { "letter": "ض", "name": "ضَاد", "file": "/audio/letters/dad.mp3" },
+    { "letter": "ط", "name": "طَاء", "file": "/audio/letters/tah.mp3" },
+    { "letter": "ظ", "name": "ظَاء", "file": "/audio/letters/zah.mp3" },
+    { "letter": "ع", "name": "عَيْن", "file": "/audio/letters/ain.mp3" },
+    { "letter": "غ", "name": "غَيْن", "file": "/audio/letters/ghain.mp3" },
+    { "letter": "ف", "name": "فَاء", "file": "/audio/letters/feh.mp3" },
+    { "letter": "ق", "name": "قَاف", "file": "/audio/letters/qaf.mp3" },
+    { "letter": "ك", "name": "كَاف", "file": "/audio/letters/kaf.mp3" },
+    { "letter": "ل", "name": "لَام", "file": "/audio/letters/lam.mp3" },
+    { "letter": "م", "name": "مِيم", "file": "/audio/letters/meem.mp3" },
+    { "letter": "ن", "name": "نُون", "file": "/audio/letters/noon.mp3" },
+    { "letter": "ه", "name": "هَاء", "file": "/audio/letters/heh.mp3" },
+    { "letter": "و", "name": "وَاو", "file": "/audio/letters/waw.mp3" },
+    { "letter": "ي", "name": "يَاء", "file": "/audio/letters/yeh.mp3" }
+  ]
+}

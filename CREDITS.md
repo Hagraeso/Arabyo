@@ -91,3 +91,40 @@ Exception: the Swedish dog.mp3 was made with eleven_turbo_v2_5 with the language
 | content/level-0/audio/sv/nose.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
 | content/level-0/audio/sv/ear.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
 | content/level-0/audio/sv/mouth.mp3 | Swedish | Malin | ElevenLabs (eleven_v4) | CC BY-SA 4.0 |
+
+## Letters board audio
+
+The 28 letter-name files of the letters board are cut from the Wikimedia Commons recording “حروف الأبجدية العربية Arabic alphabet.ogg” by Ibraheem alex, licensed under the GNU Free Documentation License 1.2 (GFDL 1.2). They are the one exception to the ElevenLabs voices and to CC BY-SA 4.0; the full licence text is in content/letters/LICENSE-GFDL-1.2.txt.
+
+ملفات أسماء الحروف الـ 28 في لوحة الحروف متقطعة من تسجيل Wikimedia Commons “حروف الأبجدية العربية Arabic alphabet.ogg” بصوت Ibraheem alex، برخصة GFDL 1.2. هي الاستثناء الوحيد من أصوات ElevenLabs ومن رخصة CC BY-SA 4.0، ونص الرخصة كامل في content/letters/LICENSE-GFDL-1.2.txt.
+
+| File | Language | Author | Source | License |
+| --- | --- | --- | --- | --- |
+| content/letters/alef.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/beh.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/teh.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/theh.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/jeem.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/hah.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/khah.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/dal.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/thal.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/reh.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/zain.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/seen.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/sheen.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/sad.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/dad.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/tah.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/zah.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/ain.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/ghain.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/feh.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/qaf.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/kaf.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/lam.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/meem.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/noon.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/heh.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/waw.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |
+| content/letters/yeh.mp3 | Arabic | Ibraheem alex | Wikimedia Commons | GFDL 1.2 |

@@ -140,6 +140,14 @@ Every new image or sound must be listed in [CREDITS.md](../CREDITS.md) with its 
 
 For level 0, all 20 items now have their image at `content/level-0/photos/<id>.jpg`, their Arabic audio at `content/level-0/audio/ar/<id>.mp3` and their Swedish audio at `content/level-0/audio/sv/<id>.mp3`, at the paths given in the level file.
 
+## Letters board
+
+- `content/letters/` holds the letters board's 28 recorded letter names (one MP3 per letter), `letterNames.json` (for each letter: `letter`, its marked `name` and `file`) and the GFDL 1.2 licence text `LICENSE-GFDL-1.2.txt`.
+- The board is an agreed exception in [curriculum.md](curriculum.md). It is not a level, it is not in `levels.json`, it has no `contentVersion` and it records no progress.
+- `letterNames.json` is kept exactly as it was in the old version: only the file name at the end of each `file` path is used, loaded from `content/letters/`, and its `_comment` describes how the old app worked, while Arabyo uses no text-to-speech or AI and plays only the recorded files.
+- Its sounds are licensed under GFDL 1.2, as listed in [CREDITS.md](../CREDITS.md).
+
 ## Licence
 
 Content (images, audio and text, including the files in `content/`) is licensed under CC BY-SA 4.0 — see [LICENSE-CONTENT.md](../LICENSE-CONTENT.md). The code is MIT-licensed and never contains curriculum content; it only reads `content/`.
+The one exception is the letters-board recordings in `content/letters/`, which are licensed under GFDL 1.2, not CC BY-SA 4.0.
