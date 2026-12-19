@@ -23,6 +23,7 @@
 // for a name.
 // Backup: a section below the children list saves exportBackup() as a JSON
 // file; when backupDue() is true a reminder line above the list saves too.
+// Restore reads a chosen file on the device only; nothing is uploaded.
 //
 // Level change: the level button of a child row opens an editor in that row
 // listing the level numbers of content/levels.json, in file order; the
@@ -117,6 +118,16 @@
       sv: 'Senaste säkerhetskopian är {d} dagar gammal. Spara en kopia nu?'
     },
     backupNever: { ar: 'لم تحفظ نسخة بعد', sv: 'Ingen kopia sparad än' },
+    restoreBtn: { ar: 'استرجع من ملف', sv: 'Återställ från fil' },
+    notBackup: { ar: 'هذا الملف ليس نسخة احتياطية من Arabyo.', sv: 'Filen är inte en säkerhetskopia från Arabyo.' },
+    backupDate: { ar: 'تاريخ النسخة', sv: 'Kopians datum' },
+    inFile: { ar: 'الأطفال في الملف', sv: 'Barn i filen' },
+    noName: { ar: 'بدون اسم', sv: 'Utan namn' },
+    replace: {
+      ar: 'سيستبدل التقدم الحالي على هذا الجهاز بالتقدم الموجود في الملف. هل توافق؟',
+      sv: 'Framstegen på den här enheten ersätts med framstegen i filen. Vill du fortsätta?'
+    },
+    restored: { ar: 'تم استرجاع التقدم.', sv: 'Framstegen har återställts.' },
     levelBtn: { ar: 'تغيير المستوى', sv: 'Byt nivå' },
     chooseLevel: { ar: 'اختر المستوى', sv: 'Välj nivå' },
     levelsFail: { ar: 'لا يمكن عرض المستويات الآن.', sv: 'Nivåerna kan inte visas just nu.' },
@@ -183,6 +194,13 @@
   var currentUrl = null;
   var soundToken = 0;
   var backupFailed = false;  // the last save of a backup failed
+  // Restore: { state: 'pending', text, day, names } | { state: 'bad' } |
+  // { state: 'done' }, or null.
+  var restoring = null;
+  var MAX_FILE = 5 * 1024 * 1024;
+  var readToken = 0;  // every forget throws away a file still being read
+  var fileInput = null;
+  var restoreBox = null;  // holds what a restore shows in the backup section
 
   function warn(msg, err) {
     console.warn('Arabyo parents: ' + msg, err === undefined ? '' : err);
@@ -296,6 +314,15 @@
       warn(label + ' failed', err);
       return undefined;
     }
+  }
+
+  // Every child action, open, close and the progress view forget a pending
+  // restore; the language switch keeps it. Draws nothing.
+  function forgetRestore() {
+    restoring = null;
+    readToken++;
+    try { if (fileInput) fileInput.value = ''; } catch (err) { /* ignore */ }
+    if (restoreBox) while (restoreBox.firstChild) restoreBox.removeChild(restoreBox.firstChild);
   }
 
   // ---------- Icon ----------
@@ -560,7 +587,12 @@
     var face = el('div', 'pa-face pa-face-big');
     photo(face, child.animal, index);
     box.appendChild(face);
+    if (restoring && restoring.state === 'done') box.appendChild(el('p', 'pa-note', t('restored')));
     box.appendChild(nameForm(t('firstName'), '', function (name) {
+      // Naming a child a restore brought keeps the restored line.
+      var done = restoring && restoring.state === 'done' ? restoring : null;
+      forgetRestore();
+      restoring = done;
       call('renameChild', [child.id, name]);
       renderArea();
     }, null));
@@ -630,6 +662,7 @@
     } else if (!adding) {
       body.appendChild(button('pa-btn pa-primary pa-add', t('add'), function () {
         loadToken++;
+        forgetRestore();
         adding = { animal: null };
         editing = null;
         renderArea();
@@ -655,12 +688,14 @@
       actions.appendChild(button('pa-btn pa-progress', t('progressBtn'), function () {
         editing = null;
         adding = null;
+        forgetRestore();
         openView(child.id);
       }));
     }
     [['rename', 'rename'], ['animal', 'animal'], ['delete', 'del']].forEach(function (pair) {
       actions.appendChild(button('pa-btn', t(pair[1]), function () {
         loadToken++;
+        forgetRestore();
         editing = { id: child.id, mode: pair[0], noMatch: false };
         adding = null;
         renderArea();
@@ -678,6 +713,7 @@
   }
 
   function closeEditor() {
+    forgetRestore();
     editing = null;
     renderArea();
   }
@@ -686,6 +722,7 @@
     var box = el('div', 'pa-editor');
     if (editing.mode === 'rename') {
       box.appendChild(nameForm(t('name'), child.name || '', function (name) {
+        forgetRestore();
         call('renameChild', [child.id, name]);
         editing = null;
         renderArea();
@@ -693,6 +730,7 @@
     } else if (editing.mode === 'animal') {
       box.appendChild(el('p', 'pa-label', t('chooseAnimal')));
       box.appendChild(animalChoice(unusedAnimals(list), null, function (animal) {
+        forgetRestore();
         call('setAnimal', [child.id, animal]);
         editing = null;
         renderArea();
@@ -716,6 +754,7 @@
 
   function openLevels(childId) {
     var token = ++loadToken;
+    forgetRestore();
     editing = { id: childId, mode: 'level', state: 'loading', levels: null, current: null, chosen: null };
     adding = null;
     renderArea();
@@ -766,6 +805,7 @@
       editing.levels.forEach(function (n) {
         var bt = button('pa-btn pa-level', levelText(n), function () {
           if (!isLevelEditor(child.id) || editing.state !== 'list' || n === editing.current) return;
+          forgetRestore();
           editing.chosen = n;
           editing.state = 'confirm';
           renderArea();
@@ -794,6 +834,7 @@
       var levels = editing.levels.slice();
       row.appendChild(button('pa-btn pa-primary', t('ok'), function () {
         if (!isLevelEditor(child.id) || editing.state !== 'confirm') return;
+        forgetRestore();
         var res = call('setStartLevel', [child.id, n, levels]);
         if (res !== true && res !== false && res !== null && res !== undefined) {
           warn('setStartLevel returned ' + res);
@@ -826,6 +867,7 @@
     row.appendChild(button('pa-btn', t('cancel'), closeEditor));
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      forgetRestore();
       var res = call('deleteChild', [child.id, input.value]);
       if (res === true) {
         editing = null;
@@ -844,6 +886,7 @@
   function addForm(list) {
     var box = el('section', 'pa-editor pa-adding');
     var form = nameForm(t('name'), '', function (name) {
+      forgetRestore();
       if (!adding || !adding.animal) {
         animalRule.hidden = false;
         return;
@@ -859,6 +902,7 @@
       adding = null;
       renderArea();
     }, function () {
+      forgetRestore();
       adding = null;
       renderArea();
     });
@@ -870,6 +914,7 @@
     function drawAnimals() {
       while (choice.childNodes.length > 1) choice.removeChild(choice.lastChild);
       choice.appendChild(animalChoice(unusedAnimals(list), adding && adding.animal, function (animal) {
+        forgetRestore();
         if (adding) adding.animal = animal;
         animalRule.hidden = true;
         drawAnimals();
@@ -974,8 +1019,109 @@
     box.className += ' pa-backup';
     var row = el('div', 'pa-row');
     row.appendChild(button('pa-btn pa-primary', t('backupSave'), saveBackup));
+    var input = el('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.hidden = true;
+    fileInput = input;
+    input.addEventListener('change', function () { chooseFile(input); });
+    row.appendChild(button('pa-btn', t('restoreBtn'), function () { input.click(); }));
     box.appendChild(row);
+    box.appendChild(input);
     if (backupFailed) box.appendChild(el('p', 'pa-note', t('backupFail')));
+    restoreBox = el('div');
+    box.appendChild(restoreBox);
+    var r = restoring;
+    if (!r) return;
+    if (r.state === 'bad') restoreBox.appendChild(el('p', 'pa-note', t('notBackup')));
+    if (r.state === 'done') restoreBox.appendChild(el('p', 'pa-note', t('restored')));
+    if (r.state !== 'pending') return;
+    restoreBox.appendChild(el('p', 'pa-label', t('backupDate')));
+    restoreBox.appendChild(el('p', null, dateText(r.day)));
+    restoreBox.appendChild(el('p', 'pa-label', t('inFile')));
+    r.names.forEach(function (name) {
+      var line = el('p');
+      line.appendChild(nameSpan((typeof name === 'string' && name.trim()) || t('noName')));
+      restoreBox.appendChild(line);
+    });
+    restoreBox.appendChild(el('p', 'pa-label', t('replace')));
+    var ask = el('div', 'pa-row');
+    ask.appendChild(button('pa-btn pa-primary', t('ok'), function () { confirmRestore(r); }));
+    ask.appendChild(button('pa-btn', t('cancel'), function () {
+      forgetRestore();
+      renderArea();
+    }));
+    restoreBox.appendChild(ask);
+  }
+
+  // A read result counts only while its token is current, the area is open
+  // and no progress view is shown.
+  function readLive(token) {
+    return token === readToken && !!areaEl && !viewing;
+  }
+
+  function badFile(token) {
+    if (!readLive(token)) return;
+    restoring = { state: 'bad' };
+    renderArea();
+  }
+
+  // Reads the chosen file as text on the device. It has its own readToken,
+  // so a file choice never ends a level editor that is loading.
+  function chooseFile(input) {
+    var f = null;
+    try { f = input.files && input.files[0]; } catch (err) { f = null; }
+    restoring = null;
+    readToken++;
+    input.value = '';
+    if (!f) return;
+    var token = readToken;
+    try {
+      if (!(f.size <= MAX_FILE)) {
+        badFile(token);
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () { gotText(token, reader.result); };
+      reader.onerror = function () {
+        warn('the file could not be read', reader.error);
+        badFile(token);
+      };
+      reader.readAsText(f);
+    } catch (err) {
+      warn('the file could not be read', err);
+      badFile(token);
+    }
+  }
+
+  function gotText(token, text) {
+    if (!readLive(token)) return;
+    var p = progress();
+    var b = p && typeof p.readBackup === 'function' ?
+      safe('readBackup', function () { return p.readBackup(text); }) : null;
+    if (!b || typeof b !== 'object' || !Array.isArray(b.children) || typeof text !== 'string') {
+      badFile(token);
+      return;
+    }
+    restoring = { state: 'pending', text: text, day: b.createdDay, names: b.children };
+    renderArea();
+  }
+
+  function confirmRestore(r) {
+    if (!r || restoring !== r || r.state !== 'pending' || !areaEl || viewing) return;
+    loadToken++;          // a view or level load still in flight is thrown away
+    stopSound();
+    viewing = editing = adding = null;
+    var res = call('restoreBackup', [r.text]);
+    forgetRestore();
+    if (res === true) {
+      restoring = { state: 'done' };
+      editing = adding = null;
+      refresh();
+    } else {
+      restoring = { state: 'bad' };
+    }
+    renderArea();
   }
 
   // ---------- Progress view: data (read only) ----------
@@ -1090,6 +1236,7 @@
   }
 
   function openView(childId) {
+    forgetRestore();
     stopSound();
     var token = ++loadToken;
     var p = progress();
@@ -1121,6 +1268,7 @@
 
   function closeView() {
     loadToken++;
+    forgetRestore();
     stopSound();
     viewing = null;
     renderArea();
@@ -1339,6 +1487,7 @@
       adding = null;
       viewing = null;
       backupFailed = false;
+      forgetRestore();
       loadToken++;
       stopSound();
       areaEl = el('div', 'pa-root');
@@ -1358,6 +1507,7 @@
     adding = null;
     viewing = null;
     backupFailed = false;
+    forgetRestore();
     loadToken++;
     stopSound();
     stopIdle();
